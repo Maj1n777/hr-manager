@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../Models/AppInfo.php';
 require_once __DIR__ . '/../Models/Employee.php';
 require_once __DIR__ . '/../Models/LeaveRequest.php';
+require_once __DIR__ . '/../Models/Dashboard.php';
 require_once __DIR__ . '/../Core/Auth.php';
 
 class HomeController
@@ -10,6 +11,11 @@ class HomeController
     public function index(): void
     {
         $user = Auth::requireLogin();
+
+        if ($user['role'] === 'admin') {
+            header('Location: /?page=admin');
+            exit;
+        }
 
         $model = new AppInfo();
         $data = $model->getInfo();
@@ -19,19 +25,14 @@ class HomeController
 
     public function admin(): void
     {
-        Auth::requireRole('admin');
+        $user = Auth::requireRole('admin');
 
-        $heading = 'Панель администратора';
-        $message = 'Раздел управления персоналом.';
+        $model = new Dashboard();
 
-        $links = [
-            '/?page=employees' => 'Управление сотрудниками',
-            '/?page=departments' => 'Управление подразделениями',
-            '/?page=positions' => 'Управление должностями',
-            '/?page=leave_review' => 'Рассмотрение заявок на отпуск'
-        ];
+        $summary = $model->getSummary();
+        $departments = $model->getDepartmentStats();
 
-        require __DIR__ . '/../Views/role.php';
+        require __DIR__ . '/../Views/admin_dashboard.php';
     }
 
     public function employee(): void
