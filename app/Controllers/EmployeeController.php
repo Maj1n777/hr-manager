@@ -10,11 +10,96 @@ class EmployeeController
         Auth::requireRole('admin');
 
         $model = new Employee();
+
         $departments = $model->getDepartments();
         $positions = $model->getPositions();
 
         $error = '';
         $editing = null;
+
+        $departmentIds = array_map(
+            'intval',
+            array_column($departments, 'id')
+        );
+
+        $positionIds = array_map(
+            'intval',
+            array_column($positions, 'id')
+        );
+
+        // Получение параметров поиска
+
+        $search = $this->queryField('search');
+
+        $departmentFilter = $this->getId(
+            $_GET['filter_department'] ?? 0
+        );
+
+        $positionFilter = $this->getId(
+            $_GET['filter_position'] ?? 0
+        );
+
+        $statusFilter = $this->queryField('filter_status');
+
+        if (!in_array(
+            $departmentFilter,
+            $departmentIds,
+            true
+        )) {
+            $departmentFilter = 0;
+        }
+
+        if (!in_array(
+            $positionFilter,
+            $positionIds,
+            true
+        )) {
+            $positionFilter = 0;
+        }
+
+        if (!in_array(
+            $statusFilter,
+            ['all', 'active', 'archived'],
+            true
+        )) {
+            $statusFilter = 'all';
+        }
+
+        $filters = [
+            'search' => $search,
+            'department' => $departmentFilter,
+            'position' => $positionFilter,
+            'status' => $statusFilter
+        ];
+
+        $hasFilters = $search !== ''
+            || $departmentFilter > 0
+            || $positionFilter > 0
+            || $statusFilter !== 'all';
+
+        // Сохранение фильтров при переходах
+
+        $query = ['page' => 'employees'];
+
+        if ($search !== '') {
+            $query['search'] = $search;
+        }
+
+        if ($departmentFilter > 0) {
+            $query['filter_department'] = $departmentFilter;
+        }
+
+        if ($positionFilter > 0) {
+            $query['filter_position'] = $positionFilter;
+        }
+
+        if ($statusFilter !== 'all') {
+            $query['filter_status'] = $statusFilter;
+        }
+
+        $listUrl = '/?' . http_build_query($query);
+
+        // Получение редактируемой записи
 
         if (isset($_GET['edit'])) {
             $editing = $model->findById(
@@ -27,11 +112,14 @@ class EmployeeController
             }
         }
 
+        // Обработка изменений
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $token = $_POST['csrf_token'] ?? '';
 
             if (!is_string($token) ||
                 !hash_equals($_SESSION['csrf_token'], $token)) {
+
                 http_response_code(403);
                 exit('Недействительный запрос');
             }
@@ -45,9 +133,12 @@ class EmployeeController
                     exit('Сотрудник не найден');
                 }
 
-                $model->setActive($id, $action === 'restore');
+                $model->setActive(
+                    $id,
+                    $action === 'restore'
+                );
 
-                header('Location: /?page=employees');
+                header('Location: ' . $listUrl);
                 exit;
             }
 
@@ -66,9 +157,11 @@ class EmployeeController
                 'email' => $this->field('email'),
                 'phone' => $this->field('phone'),
                 'hire_date' => $this->field('hire_date'),
+
                 'department_id' => $this->getId(
                     $_POST['department_id'] ?? 0
                 ),
+
                 'position_id' => $this->getId(
                     $_POST['position_id'] ?? 0
                 )
@@ -77,37 +170,32 @@ class EmployeeController
             $editing = $data;
             $editing['id'] = $id;
 
-            $departmentIds = array_map(
-                'intval',
-                array_column($departments, 'id')
-            );
-
-            $positionIds = array_map(
-                'intval',
-                array_column($positions, 'id')
-            );
-
             if ($data['full_name'] === '') {
                 $error = 'Введите ФИО сотрудника.';
+
             } elseif (!filter_var(
                 $data['email'],
                 FILTER_VALIDATE_EMAIL
             )) {
                 $error = 'Введите корректную электронную почту.';
+
             } elseif (!$this->validDate($data['hire_date'])) {
                 $error = 'Укажите корректную дату приёма.';
+
             } elseif (!in_array(
                 $data['department_id'],
                 $departmentIds,
                 true
             )) {
                 $error = 'Выберите подразделение.';
+
             } elseif (!in_array(
                 $data['position_id'],
                 $positionIds,
                 true
             )) {
                 $error = 'Выберите должность.';
+
             } else {
                 try {
                     if ($id > 0) {
@@ -116,22 +204,31 @@ class EmployeeController
                         $model->create($data);
                     }
 
-                    header('Location: /?page=employees');
+                    header('Location: ' . $listUrl);
                     exit;
 
                 } catch (PDOException $e) {
                     if ((string) $e->getCode() === '23000') {
-                        $error = 'Нарушено ограничение базы данных. '
+                        $error =
+                            'Нарушено ограничение базы данных. '
                             . 'Проверьте уникальность электронной почты.';
                     } else {
                         error_log($e->getMessage());
+
                         $error = 'Ошибка сохранения данных.';
                     }
                 }
             }
         }
 
-        $employees = $model->getAll();
+        // Получение списка с учётом фильтров
+
+        $employees = $model->getAll(
+            $search,
+            $departmentFilter,
+            $positionFilter,
+            $statusFilter
+        );
 
         require __DIR__ . '/../Views/employees.php';
     }
@@ -140,7 +237,18 @@ class EmployeeController
     {
         $value = $_POST[$name] ?? '';
 
-        return is_string($value) ? trim($value) : '';
+        return is_string($value)
+            ? trim($value)
+            : '';
+    }
+
+    private function queryField(string $name): string
+    {
+        $value = $_GET[$name] ?? '';
+
+        return is_string($value)
+            ? trim($value)
+            : '';
     }
 
     private function getId(mixed $value): int

@@ -11,6 +11,7 @@ $isEditing = !empty($form['id']);
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
@@ -43,10 +44,12 @@ require __DIR__ . '/partials/sidebar.php';
         </h2>
 
         <?php if ($error): ?>
+
             <p class="error"><?= $h($error) ?></p>
+
         <?php endif; ?>
 
-        <form method="post" action="/?page=employees">
+        <form method="post" action="<?= $h($listUrl) ?>">
 
             <input type="hidden"
                    name="csrf_token"
@@ -63,15 +66,18 @@ require __DIR__ . '/partials/sidebar.php';
             <div class="profile-grid">
 
                 <div>
+
                     <label for="full_name">ФИО</label>
 
                     <input id="full_name"
                            name="full_name"
                            value="<?= $h($form['full_name'] ?? '') ?>"
                            required>
+
                 </div>
 
                 <div>
+
                     <label for="email">
                         Электронная почта
                     </label>
@@ -81,18 +87,22 @@ require __DIR__ . '/partials/sidebar.php';
                            name="email"
                            value="<?= $h($form['email'] ?? '') ?>"
                            required>
+
                 </div>
 
                 <div>
+
                     <label for="phone">Телефон</label>
 
                     <input type="tel"
                            id="phone"
                            name="phone"
                            value="<?= $h($form['phone'] ?? '') ?>">
+
                 </div>
 
                 <div>
+
                     <label for="hire_date">
                         Дата приёма на работу
                     </label>
@@ -102,9 +112,11 @@ require __DIR__ . '/partials/sidebar.php';
                            name="hire_date"
                            value="<?= $h($form['hire_date'] ?? '') ?>"
                            required>
+
                 </div>
 
                 <div>
+
                     <label for="department_id">
                         Подразделение
                     </label>
@@ -131,9 +143,11 @@ require __DIR__ . '/partials/sidebar.php';
                         <?php endforeach; ?>
 
                     </select>
+
                 </div>
 
                 <div>
+
                     <label for="position_id">
                         Должность
                     </label>
@@ -160,23 +174,28 @@ require __DIR__ . '/partials/sidebar.php';
                         <?php endforeach; ?>
 
                     </select>
+
                 </div>
 
             </div>
 
             <p>
+
                 <button type="submit">
-                    <?= $isEditing ? 'Сохранить' : 'Добавить' ?>
+                    <?= $isEditing
+                            ? 'Сохранить'
+                            : 'Добавить' ?>
                 </button>
 
                 <?php if ($isEditing): ?>
 
                     <a class="button secondary-button"
-                       href="/?page=employees">
+                       href="<?= $h($listUrl) ?>">
                         Отмена
                     </a>
 
                 <?php endif; ?>
+
             </p>
 
         </form>
@@ -185,8 +204,146 @@ require __DIR__ . '/partials/sidebar.php';
 
     <h2>Список сотрудников</h2>
 
+    <section class="panel">
+
+        <h2>Поиск и фильтрация</h2>
+
+        <form method="get" action="/">
+
+            <input type="hidden"
+                   name="page"
+                   value="employees">
+
+            <label for="search">
+                Поиск сотрудника
+            </label>
+
+            <input type="search"
+                   id="search"
+                   name="search"
+                   placeholder="Введите ФИО, почту или телефон"
+                   value="<?= $h($filters['search']) ?>">
+
+            <div class="profile-grid">
+
+                <div>
+
+                    <label for="filter_department">
+                        Подразделение
+                    </label>
+
+                    <select id="filter_department"
+                            name="filter_department">
+
+                        <option value="0">
+                            Все подразделения
+                        </option>
+
+                        <?php foreach ($departments as $department): ?>
+
+                            <option value="<?= $h($department['id']) ?>"
+                                    <?= $filters['department']
+                                    === (int) $department['id']
+                                            ? 'selected' : '' ?>>
+
+                                <?= $h($department['name']) ?>
+
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="filter_position">
+                        Должность
+                    </label>
+
+                    <select id="filter_position"
+                            name="filter_position">
+
+                        <option value="0">
+                            Все должности
+                        </option>
+
+                        <?php foreach ($positions as $position): ?>
+
+                            <option value="<?= $h($position['id']) ?>"
+                                    <?= $filters['position']
+                                    === (int) $position['id']
+                                            ? 'selected' : '' ?>>
+
+                                <?= $h($position['name']) ?>
+
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="filter_status">
+                        Статус сотрудника
+                    </label>
+
+                    <select id="filter_status"
+                            name="filter_status">
+
+                        <option value="all"
+                                <?= $filters['status'] === 'all'
+                                        ? 'selected' : '' ?>>
+                            Все сотрудники
+                        </option>
+
+                        <option value="active"
+                                <?= $filters['status'] === 'active'
+                                        ? 'selected' : '' ?>>
+                            Работающие
+                        </option>
+
+                        <option value="archived"
+                                <?= $filters['status'] === 'archived'
+                                        ? 'selected' : '' ?>>
+                            В архиве
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <p>
+
+                <button type="submit">
+                    Найти сотрудников
+                </button>
+
+                <a class="button secondary-button"
+                   href="/?page=employees">
+                    Сбросить
+                </a>
+
+            </p>
+
+        </form>
+
+    </section>
+
     <p class="muted">
-        Всего записей: <?= count($employees) ?>
+
+        <?= $hasFilters
+                ? 'Найдено сотрудников: '
+                : 'Всего сотрудников: ' ?>
+
+        <strong><?= count($employees) ?></strong>
+
     </p>
 
     <div class="table-scroll">
@@ -194,6 +351,7 @@ require __DIR__ . '/partials/sidebar.php';
         <table>
 
             <thead>
+
             <tr>
                 <th>ID</th>
                 <th>ФИО</th>
@@ -205,6 +363,7 @@ require __DIR__ . '/partials/sidebar.php';
                 <th>Статус</th>
                 <th>Действия</th>
             </tr>
+
             </thead>
 
             <tbody>
@@ -221,17 +380,25 @@ require __DIR__ . '/partials/sidebar.php';
                         </strong>
                     </td>
 
-                    <td><?= $h($employee['email']) ?></td>
+                    <td>
+                        <?= $h($employee['email']) ?>
+                    </td>
 
                     <td>
                         <?= $h($employee['phone'] ?: '—') ?>
                     </td>
 
-                    <td><?= $h($employee['department_name']) ?></td>
+                    <td>
+                        <?= $h($employee['department_name']) ?>
+                    </td>
 
-                    <td><?= $h($employee['position_name']) ?></td>
+                    <td>
+                        <?= $h($employee['position_name']) ?>
+                    </td>
 
-                    <td><?= $h($employee['hire_date']) ?></td>
+                    <td>
+                        <?= $h($employee['hire_date']) ?>
+                    </td>
 
                     <td class="<?= $employee['is_active']
                             ? 'active' : 'archived' ?>">
@@ -244,13 +411,15 @@ require __DIR__ . '/partials/sidebar.php';
 
                     <td>
 
-                        <a href="/?page=employees&edit=<?= $h($employee['id']) ?>">
+                        <a href="<?= $h(
+                                $listUrl . '&edit=' . (int) $employee['id']
+                        ) ?>">
                             Изменить
                         </a>
 
                         <form class="inline"
                               method="post"
-                              action="/?page=employees">
+                              action="<?= $h($listUrl) ?>">
 
                             <input type="hidden"
                                    name="csrf_token"
@@ -287,9 +456,17 @@ require __DIR__ . '/partials/sidebar.php';
             <?php if (!$employees): ?>
 
                 <tr>
-                    <td colspan="9">
-                        Сотрудники отсутствуют.
+
+                    <td colspan="9"
+                        class="muted"
+                        style="text-align: center; padding: 25px;">
+
+                        <?= $hasFilters
+                                ? 'Сотрудники по заданным параметрам не найдены.'
+                                : 'Сотрудники отсутствуют.' ?>
+
                     </td>
+
                 </tr>
 
             <?php endif; ?>

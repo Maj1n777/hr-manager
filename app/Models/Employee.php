@@ -4,19 +4,68 @@ require_once __DIR__ . '/../Core/Database.php';
 
 class Employee
 {
-    public function getAll(): array
-    {
+    public function getAll(
+        string $search = '',
+        int $departmentId = 0,
+        int $positionId = 0,
+        string $status = 'all'
+    ): array {
         $db = Database::getConnection();
 
-        return $db->query(
-            "SELECT e.*,
-                    d.name AS department_name,
-                    p.name AS position_name
-             FROM employees e
-             JOIN departments d ON e.department_id = d.id
-             JOIN positions p ON e.position_id = p.id
-             ORDER BY e.is_active DESC, e.full_name"
-        )->fetchAll();
+        $sql = "SELECT e.*,
+                       d.name AS department_name,
+                       p.name AS position_name
+                FROM employees e
+                JOIN departments d
+                    ON e.department_id = d.id
+                JOIN positions p
+                    ON e.position_id = p.id
+                WHERE 1 = 1";
+
+        $params = [];
+
+        if ($search !== '') {
+            $db->sqliteCreateFunction(
+                'unicode_lower',
+                static fn($value): string =>
+                mb_strtolower((string) $value, 'UTF-8'),
+                1
+            );
+
+            $sql .= " AND (
+                instr(unicode_lower(e.full_name), :search) > 0
+                OR instr(unicode_lower(e.email), :search) > 0
+                OR instr(unicode_lower(e.phone), :search) > 0
+            )";
+
+            $params['search'] = mb_strtolower(
+                $search,
+                'UTF-8'
+            );
+        }
+
+        if ($departmentId > 0) {
+            $sql .= " AND e.department_id = :department_id";
+            $params['department_id'] = $departmentId;
+        }
+
+        if ($positionId > 0) {
+            $sql .= " AND e.position_id = :position_id";
+            $params['position_id'] = $positionId;
+        }
+
+        if ($status === 'active') {
+            $sql .= " AND e.is_active = 1";
+        } elseif ($status === 'archived') {
+            $sql .= " AND e.is_active = 0";
+        }
+
+        $sql .= " ORDER BY e.is_active DESC, e.full_name";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
     }
 
     public function findById(int $id): ?array
@@ -90,21 +139,22 @@ class Employee
 
         $stmt = $db->prepare(
             "SELECT e.*,
-                d.name AS department_name,
-                p.name AS position_name
-         FROM employees e
-         JOIN departments d
-             ON e.department_id = d.id
-         JOIN positions p
-             ON e.position_id = p.id
-         WHERE e.id = :id
-         AND e.is_active = 1"
+                    d.name AS department_name,
+                    p.name AS position_name
+             FROM employees e
+             JOIN departments d
+                 ON e.department_id = d.id
+             JOIN positions p
+                 ON e.position_id = p.id
+             WHERE e.id = :id
+                 AND e.is_active = 1"
         );
 
         $stmt->execute(['id' => $id]);
 
         return $stmt->fetch() ?: null;
     }
+
     public function getDepartments(): array
     {
         $db = Database::getConnection();
