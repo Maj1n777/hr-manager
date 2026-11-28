@@ -4,9 +4,9 @@ $h = static fn($value): string =>
 htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
 $statuses = [
-    'pending' => 'На рассмотрении',
-    'approved' => 'Одобрена',
-    'rejected' => 'Отклонена'
+        'pending' => 'На рассмотрении',
+        'approved' => 'Одобрена',
+        'rejected' => 'Отклонена'
 ];
 
 ?>
@@ -19,187 +19,176 @@ $statuses = [
 
     <title>Заявки на отпуск — HR Manager</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 30px;
-            color: #1e293b;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-top: 20px;
-        }
-
-        th, td {
-            border: 1px solid #cbd5e1;
-            padding: 12px;
-            text-align: left;
-        }
-
-        th {
-            background: #f1f5f9;
-        }
-
-        label {
-            display: block;
-            margin-top: 12px;
-            margin-bottom: 5px;
-        }
-
-        input, textarea {
-            padding: 8px;
-            width: 400px;
-            max-width: 100%;
-            box-sizing: border-box;
-        }
-
-        textarea {
-            resize: vertical;
-        }
-
-        button {
-            padding: 10px 16px;
-            cursor: pointer;
-        }
-
-        .form-container {
-            background: #f8fafc;
-            padding: 20px;
-            margin: 20px 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-        }
-
-        .error {
-            color: #b91c1c;
-        }
-
-        .success {
-            color: #15803d;
-        }
-
-        .pending {
-            color: #b45309;
-        }
-
-        .approved {
-            color: #15803d;
-        }
-
-        .rejected {
-            color: #b91c1c;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
 
-<h1>Заявки на отпуск</h1>
+<body class="app-page">
 
-<a href="/?page=employee">Личный кабинет</a>
+<?php
+$navRole = 'employee';
+require __DIR__ . '/partials/sidebar.php';
+?>
 
-<div class="form-container">
+<main class="workspace">
 
-    <h2>Новая заявка</h2>
+    <h1>Заявки на отпуск</h1>
 
-    <?php if ($error): ?>
-        <p class="error"><?= $h($error) ?></p>
-    <?php endif; ?>
+    <p class="muted">
+        Подача заявок и отслеживание результатов рассмотрения
+    </p>
 
-    <?php if (($_GET['success'] ?? '') === '1'): ?>
-        <p class="success">
-            Заявка успешно отправлена.
-        </p>
-    <?php endif; ?>
+    <div class="form-container">
 
-    <form method="post" action="/?page=leaves">
+        <h2>Новая заявка</h2>
 
-        <input type="hidden" name="csrf_token"
-               value="<?= $h($_SESSION['csrf_token']) ?>">
+        <?php if ($error): ?>
 
-        <label for="start_date">Дата начала отпуска</label>
+            <p class="error"><?= $h($error) ?></p>
 
-        <input type="date"
-               id="start_date"
-               name="start_date"
-               min="<?= $h($minDate) ?>"
-               value="<?= $h($form['start_date']) ?>"
-               required>
+        <?php endif; ?>
 
-        <label for="end_date">Дата окончания отпуска</label>
+        <?php if (($_GET['success'] ?? '') === '1'): ?>
 
-        <input type="date"
-               id="end_date"
-               name="end_date"
-               min="<?= $h($minDate) ?>"
-               value="<?= $h($form['end_date']) ?>"
-               required>
+            <p class="success">
+                Заявка успешно отправлена.
+            </p>
 
-        <label for="reason">Комментарий (необязательно)</label>
+        <?php endif; ?>
 
-        <textarea id="reason"
-                  name="reason"
-                  maxlength="1000"
-                  rows="4"><?= $h($form['reason']) ?></textarea>
+        <form method="post" action="/?page=leaves">
 
-        <p>
-            <button type="submit">
-                Отправить заявку
-            </button>
-        </p>
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= $h($_SESSION['csrf_token']) ?>">
 
-    </form>
-</div>
+            <div class="profile-grid">
 
-<h2>Мои заявки</h2>
+                <div>
 
-<p>Всего заявок: <?= count($requests) ?></p>
+                    <label for="start_date">
+                        Дата начала отпуска
+                    </label>
 
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Дата начала</th>
-        <th>Дата окончания</th>
-        <th>Комментарий</th>
-        <th>Статус</th>
-        <th>Дата подачи</th>
-    </tr>
-    </thead>
+                    <input type="date"
+                           id="start_date"
+                           name="start_date"
+                           min="<?= $h($minDate) ?>"
+                           value="<?= $h($form['start_date']) ?>"
+                           required>
 
-    <tbody>
+                </div>
 
-    <?php foreach ($requests as $request): ?>
+                <div>
 
-        <tr>
-            <td><?= $h($request['id']) ?></td>
-            <td><?= $h($request['start_date']) ?></td>
-            <td><?= $h($request['end_date']) ?></td>
-            <td><?= $h($request['reason']) ?></td>
+                    <label for="end_date">
+                        Дата окончания отпуска
+                    </label>
 
-            <td class="<?= $h($request['status']) ?>">
-                <?= $h(
-                    $statuses[$request['status']]
-                    ?? $request['status']
-                ) ?>
-            </td>
+                    <input type="date"
+                           id="end_date"
+                           name="end_date"
+                           min="<?= $h($minDate) ?>"
+                           value="<?= $h($form['end_date']) ?>"
+                           required>
 
-            <td><?= $h($request['created_at']) ?></td>
-        </tr>
+                </div>
 
-    <?php endforeach; ?>
+            </div>
 
-    <?php if (!$requests): ?>
-        <tr>
-            <td colspan="6">
-                У вас пока нет заявок на отпуск.
-            </td>
-        </tr>
-    <?php endif; ?>
+            <label for="reason">
+                Комментарий (необязательно)
+            </label>
 
-    </tbody>
-</table>
+            <textarea id="reason"
+                      name="reason"
+                      maxlength="1000"
+                      rows="4"><?= $h($form['reason']) ?></textarea>
+
+            <p>
+
+                <button type="submit">
+                    Отправить заявку
+                </button>
+
+            </p>
+
+        </form>
+
+    </div>
+
+    <h2>Мои заявки</h2>
+
+    <p class="muted">
+        Всего заявок: <?= count($requests) ?>
+    </p>
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Дата начала</th>
+                <th>Дата окончания</th>
+                <th>Комментарий</th>
+                <th>Статус</th>
+                <th>Дата подачи (UTC)</th>
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <?php foreach ($requests as $request): ?>
+
+                <tr>
+
+                    <td><?= $h($request['id']) ?></td>
+
+                    <td><?= $h($request['start_date']) ?></td>
+
+                    <td><?= $h($request['end_date']) ?></td>
+
+                    <td>
+                        <?= $h($request['reason'] ?: '—') ?>
+                    </td>
+
+                    <td class="<?= $h($request['status']) ?>">
+
+                        <?= $h(
+                                $statuses[$request['status']]
+                                ?? $request['status']
+                        ) ?>
+
+                    </td>
+
+                    <td><?= $h($request['created_at']) ?></td>
+
+                </tr>
+
+            <?php endforeach; ?>
+
+            <?php if (!$requests): ?>
+
+                <tr>
+
+                    <td colspan="6">
+                        У вас пока нет заявок на отпуск.
+                    </td>
+
+                </tr>
+
+            <?php endif; ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
 
 </body>
 </html>

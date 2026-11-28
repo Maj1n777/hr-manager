@@ -17,10 +17,13 @@ class HomeController
             exit;
         }
 
-        $model = new AppInfo();
-        $data = $model->getInfo();
+        if ($user['role'] === 'employee') {
+            header('Location: /?page=employee');
+            exit;
+        }
 
-        require __DIR__ . '/../Views/home.php';
+        http_response_code(403);
+        exit('Неизвестная роль пользователя');
     }
 
     public function admin(): void

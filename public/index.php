@@ -26,6 +26,7 @@ require_once __DIR__ . '/../app/Controllers/LeaveController.php';
 $page = $_GET['page'] ?? 'home';
 
 switch ($page) {
+
     case 'login':
         $controller = new AuthController();
         $controller->login();
@@ -78,5 +79,12 @@ switch ($page) {
 
     default:
         http_response_code(404);
-        echo 'Страница не найдена';
+
+        $errorCode = 404;
+        $errorTitle = 'Страница не найдена';
+        $errorMessage =
+            'Запрашиваемый раздел не существует.';
+
+        require __DIR__ . '/../app/Views/error.php';
+        break;
 }

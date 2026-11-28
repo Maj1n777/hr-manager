@@ -41,10 +41,13 @@ class Auth
         if ($user['role'] !== $role) {
             http_response_code(403);
 
-            exit(
-                '403 — Доступ запрещён. ' .
-                'У вас недостаточно прав.'
-            );
+            $errorCode = 403;
+            $errorTitle = 'Доступ запрещён';
+            $errorMessage =
+                'У вас недостаточно прав для доступа к этому разделу.';
+
+            require __DIR__ . '/../Views/error.php';
+            exit;
         }
 
         return $user;

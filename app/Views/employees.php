@@ -11,250 +11,296 @@ $isEditing = !empty($form['id']);
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
     <title>Сотрудники — HR Manager</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 30px;
-            color: #1e293b;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-top: 20px;
-        }
-
-        th, td {
-            border: 1px solid #cbd5e1;
-            padding: 10px;
-            text-align: left;
-        }
-
-        th {
-            background: #f1f5f9;
-        }
-
-        label {
-            display: block;
-            margin-top: 12px;
-            margin-bottom: 5px;
-        }
-
-        input, select {
-            padding: 8px;
-            width: 320px;
-            max-width: 100%;
-            box-sizing: border-box;
-        }
-
-        button {
-            padding: 8px 14px;
-            cursor: pointer;
-        }
-
-        .error {
-            color: #b91c1c;
-        }
-
-        .active {
-            color: #15803d;
-        }
-
-        .archived {
-            color: #64748b;
-        }
-
-        .inline {
-            display: inline;
-        }
-
-        .form-container {
-            background: #f8fafc;
-            padding: 20px;
-            margin: 20px 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
 
-<h1>Управление сотрудниками</h1>
+<body class="app-page">
 
-<a href="/?page=admin">Панель администратора</a>
+<?php
+$navRole = 'admin';
+require __DIR__ . '/partials/sidebar.php';
+?>
 
-<div class="form-container">
+<main class="workspace">
 
-    <h2>
-        <?= $isEditing
-            ? 'Редактирование сотрудника'
-            : 'Добавление сотрудника' ?>
-    </h2>
+    <h1>Управление сотрудниками</h1>
 
-    <?php if ($error): ?>
-        <p class="error"><?= $h($error) ?></p>
-    <?php endif; ?>
+    <p class="muted">
+        Ведение кадровых записей сотрудников предприятия
+    </p>
 
-    <form method="post" action="/?page=employees">
+    <div class="form-container">
 
-        <input type="hidden" name="csrf_token"
-               value="<?= $h($_SESSION['csrf_token']) ?>">
+        <h2>
+            <?= $isEditing
+                    ? 'Редактирование сотрудника'
+                    : 'Добавление сотрудника' ?>
+        </h2>
 
-        <input type="hidden" name="action" value="save">
+        <?php if ($error): ?>
+            <p class="error"><?= $h($error) ?></p>
+        <?php endif; ?>
 
-        <input type="hidden" name="id"
-               value="<?= $h($form['id'] ?? 0) ?>">
+        <form method="post" action="/?page=employees">
 
-        <label for="full_name">ФИО</label>
-        <input id="full_name" name="full_name"
-               value="<?= $h($form['full_name'] ?? '') ?>"
-               required>
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= $h($_SESSION['csrf_token']) ?>">
 
-        <label for="email">Электронная почта</label>
-        <input type="email" id="email" name="email"
-               value="<?= $h($form['email'] ?? '') ?>"
-               required>
+            <input type="hidden"
+                   name="action"
+                   value="save">
 
-        <label for="phone">Телефон</label>
-        <input type="tel" id="phone" name="phone"
-               value="<?= $h($form['phone'] ?? '') ?>">
+            <input type="hidden"
+                   name="id"
+                   value="<?= $h($form['id'] ?? 0) ?>">
 
-        <label for="hire_date">Дата приёма на работу</label>
-        <input type="date" id="hire_date" name="hire_date"
-               value="<?= $h($form['hire_date'] ?? '') ?>"
-               required>
+            <div class="profile-grid">
 
-        <label for="department_id">Подразделение</label>
+                <div>
+                    <label for="full_name">ФИО</label>
 
-        <select id="department_id" name="department_id" required>
-            <option value="">Выберите подразделение</option>
+                    <input id="full_name"
+                           name="full_name"
+                           value="<?= $h($form['full_name'] ?? '') ?>"
+                           required>
+                </div>
 
-            <?php foreach ($departments as $department): ?>
+                <div>
+                    <label for="email">
+                        Электронная почта
+                    </label>
 
-                <option value="<?= $h($department['id']) ?>"
-                    <?= (int) ($form['department_id'] ?? 0)
-                    === (int) $department['id']
-                        ? 'selected' : '' ?>>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           value="<?= $h($form['email'] ?? '') ?>"
+                           required>
+                </div>
 
-                    <?= $h($department['name']) ?>
+                <div>
+                    <label for="phone">Телефон</label>
 
-                </option>
+                    <input type="tel"
+                           id="phone"
+                           name="phone"
+                           value="<?= $h($form['phone'] ?? '') ?>">
+                </div>
 
-            <?php endforeach; ?>
-        </select>
+                <div>
+                    <label for="hire_date">
+                        Дата приёма на работу
+                    </label>
 
-        <label for="position_id">Должность</label>
+                    <input type="date"
+                           id="hire_date"
+                           name="hire_date"
+                           value="<?= $h($form['hire_date'] ?? '') ?>"
+                           required>
+                </div>
 
-        <select id="position_id" name="position_id" required>
-            <option value="">Выберите должность</option>
+                <div>
+                    <label for="department_id">
+                        Подразделение
+                    </label>
 
-            <?php foreach ($positions as $position): ?>
+                    <select id="department_id"
+                            name="department_id"
+                            required>
 
-                <option value="<?= $h($position['id']) ?>"
-                    <?= (int) ($form['position_id'] ?? 0)
-                    === (int) $position['id']
-                        ? 'selected' : '' ?>>
+                        <option value="">
+                            Выберите подразделение
+                        </option>
 
-                    <?= $h($position['name']) ?>
+                        <?php foreach ($departments as $department): ?>
 
-                </option>
+                            <option value="<?= $h($department['id']) ?>"
+                                    <?= (int) ($form['department_id'] ?? 0)
+                                    === (int) $department['id']
+                                            ? 'selected' : '' ?>>
 
-            <?php endforeach; ?>
-        </select>
+                                <?= $h($department['name']) ?>
 
-        <p>
-            <button type="submit">
-                <?= $isEditing ? 'Сохранить' : 'Добавить' ?>
-            </button>
+                            </option>
 
-            <?php if ($isEditing): ?>
-                <a href="/?page=employees">Отмена</a>
-            <?php endif; ?>
-        </p>
+                        <?php endforeach; ?>
 
-    </form>
-</div>
+                    </select>
+                </div>
 
-<h2>Список сотрудников</h2>
+                <div>
+                    <label for="position_id">
+                        Должность
+                    </label>
 
-<p>Всего записей: <?= count($employees) ?></p>
+                    <select id="position_id"
+                            name="position_id"
+                            required>
 
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>ФИО</th>
-        <th>Почта</th>
-        <th>Телефон</th>
-        <th>Подразделение</th>
-        <th>Должность</th>
-        <th>Дата приёма</th>
-        <th>Статус</th>
-        <th>Действия</th>
-    </tr>
-    </thead>
+                        <option value="">
+                            Выберите должность
+                        </option>
 
-    <tbody>
+                        <?php foreach ($positions as $position): ?>
 
-    <?php foreach ($employees as $employee): ?>
+                            <option value="<?= $h($position['id']) ?>"
+                                    <?= (int) ($form['position_id'] ?? 0)
+                                    === (int) $position['id']
+                                            ? 'selected' : '' ?>>
 
-        <tr>
-            <td><?= $h($employee['id']) ?></td>
-            <td><?= $h($employee['full_name']) ?></td>
-            <td><?= $h($employee['email']) ?></td>
-            <td><?= $h($employee['phone']) ?></td>
-            <td><?= $h($employee['department_name']) ?></td>
-            <td><?= $h($employee['position_name']) ?></td>
-            <td><?= $h($employee['hire_date']) ?></td>
+                                <?= $h($position['name']) ?>
 
-            <td class="<?= $employee['is_active']
-                ? 'active' : 'archived' ?>">
+                            </option>
 
-                <?= $employee['is_active']
-                    ? 'Работает' : 'В архиве' ?>
+                        <?php endforeach; ?>
 
-            </td>
+                    </select>
+                </div>
 
-            <td>
-                <a href="/?page=employees&edit=<?= $h($employee['id']) ?>">
-                    Изменить
-                </a>
+            </div>
 
-                <form class="inline" method="post"
-                      action="/?page=employees">
+            <p>
+                <button type="submit">
+                    <?= $isEditing ? 'Сохранить' : 'Добавить' ?>
+                </button>
 
-                    <input type="hidden" name="csrf_token"
-                           value="<?= $h($_SESSION['csrf_token']) ?>">
+                <?php if ($isEditing): ?>
 
-                    <input type="hidden" name="id"
-                           value="<?= $h($employee['id']) ?>">
+                    <a class="button secondary-button"
+                       href="/?page=employees">
+                        Отмена
+                    </a>
 
-                    <input type="hidden" name="action"
-                           value="<?= $employee['is_active']
-                               ? 'archive' : 'restore' ?>">
+                <?php endif; ?>
+            </p>
 
-                    <button type="submit">
+        </form>
+
+    </div>
+
+    <h2>Список сотрудников</h2>
+
+    <p class="muted">
+        Всего записей: <?= count($employees) ?>
+    </p>
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>ФИО</th>
+                <th>Почта</th>
+                <th>Телефон</th>
+                <th>Подразделение</th>
+                <th>Должность</th>
+                <th>Дата приёма</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <?php foreach ($employees as $employee): ?>
+
+                <tr>
+
+                    <td><?= $h($employee['id']) ?></td>
+
+                    <td>
+                        <strong>
+                            <?= $h($employee['full_name']) ?>
+                        </strong>
+                    </td>
+
+                    <td><?= $h($employee['email']) ?></td>
+
+                    <td>
+                        <?= $h($employee['phone'] ?: '—') ?>
+                    </td>
+
+                    <td><?= $h($employee['department_name']) ?></td>
+
+                    <td><?= $h($employee['position_name']) ?></td>
+
+                    <td><?= $h($employee['hire_date']) ?></td>
+
+                    <td class="<?= $employee['is_active']
+                            ? 'active' : 'archived' ?>">
+
                         <?= $employee['is_active']
-                            ? 'Архивировать' : 'Восстановить' ?>
-                    </button>
+                                ? '● Работает'
+                                : '● В архиве' ?>
 
-                </form>
-            </td>
-        </tr>
+                    </td>
 
-    <?php endforeach; ?>
+                    <td>
 
-    <?php if (!$employees): ?>
-        <tr>
-            <td colspan="9">Сотрудники отсутствуют.</td>
-        </tr>
-    <?php endif; ?>
+                        <a href="/?page=employees&edit=<?= $h($employee['id']) ?>">
+                            Изменить
+                        </a>
 
-    </tbody>
-</table>
+                        <form class="inline"
+                              method="post"
+                              action="/?page=employees">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="<?= $h($_SESSION['csrf_token']) ?>">
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="<?= $h($employee['id']) ?>">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="<?= $employee['is_active']
+                                           ? 'archive' : 'restore' ?>">
+
+                            <button type="submit"
+                                    class="<?= $employee['is_active']
+                                            ? 'danger-button'
+                                            : 'approve-button' ?>">
+
+                                <?= $employee['is_active']
+                                        ? 'Архивировать'
+                                        : 'Восстановить' ?>
+
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+            <?php endforeach; ?>
+
+            <?php if (!$employees): ?>
+
+                <tr>
+                    <td colspan="9">
+                        Сотрудники отсутствуют.
+                    </td>
+                </tr>
+
+            <?php endif; ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
 
 </body>
 </html>
