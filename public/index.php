@@ -22,6 +22,8 @@ require_once __DIR__ . '/../app/Controllers/EmployeeController.php';
 require_once __DIR__ . '/../app/Controllers/DepartmentController.php';
 require_once __DIR__ . '/../app/Controllers/PositionController.php';
 require_once __DIR__ . '/../app/Controllers/LeaveController.php';
+require_once __DIR__ . '/../app/Controllers/AccountController.php';
+require_once __DIR__ . '/../app/Controllers/PasswordController.php';
 
 $page = $_GET['page'] ?? 'home';
 
@@ -75,6 +77,16 @@ switch ($page) {
     case 'leave_review':
         $controller = new LeaveController();
         $controller->review();
+        break;
+
+    case 'accounts':
+        $controller = new AccountController();
+        $controller->index();
+        break;
+
+    case 'password':
+        $controller = new PasswordController();
+        $controller->index();
         break;
 
     default:

@@ -17,6 +17,12 @@ $navItems = $navRole === 'admin'
         ['leaves', 'Заявки на отпуск', '▧']
     ];
 
+if ($navRole === 'admin') {
+    $navItems[] = ['accounts', 'Учётные записи', '⚿'];
+}
+
+$navItems[] = ['password', 'Смена пароля', '⚙'];
+
 $navRoleLabel = $navRole === 'admin'
     ? 'Администратор'
     : 'Сотрудник';
